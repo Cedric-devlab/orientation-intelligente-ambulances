@@ -1,7 +1,7 @@
 """Modélisation du réseau routier sous forme de graphe orienté valué.
 
-#Modèle mathématique: 
-
+Modèle mathématique
+-------------------
 Le réseau est un graphe orienté valué G = (S, A) avec :
 
 * S : ensemble des sommets (intersections, hôpitaux, bases d'ambulances) ;
@@ -9,8 +9,8 @@ Le réseau est un graphe orienté valué G = (S, A) avec :
   qu'on peut parcourir de i vers j ;
 * w : A → ]0, +∞[ : temps de trajet estimé, en minutes (strictement positif).
 
-#Sens des routes
-
+Sens des routes
+---------------
 * Route à double sens entre i et j  → DEUX arcs opposés (i, j) et (j, i).
 * Route à sens unique de i vers j   → UN SEUL arc (i, j) ; (j, i) n'existe pas.
 
@@ -18,8 +18,8 @@ Deux arcs de sens opposés ne sont pas des arcs multiples : le graphe reste
 un 1-graphe, sans boucle (aucune route ne relie une intersection à elle-même).
 Les temps des deux sens d'une route à double sens peuvent différer.
 
-#Perturbations
-
+Perturbations
+-------------
 Chaque arc garde son temps de référence (``temps_base``) et son temps courant
 (``temps``). Un embouteillage modifie le temps courant ; une fermeture marque
 l'arc comme fermé : il disparaît de ``adjacence``, de ``voisins`` et de
@@ -49,8 +49,7 @@ def valider_temps(temps):
     if isinstance(temps, bool) or not isinstance(temps, numbers.Real):
         raise TypeError(f"Le temps de trajet doit être un nombre réel, reçu : {temps!r}")
     if not math.isfinite(temps) or temps <= 0:
-        raise ValueError
-        (
+        raise ValueError(
             f"Le temps de trajet doit être fini et strictement positif, reçu : {temps!r}"
         )
     return temps
@@ -69,17 +68,18 @@ class Graphe:
 
     def __init__(self, oriente=False):
         self.oriente = oriente
-        #temps[i][j] : temps courant de l'arc (i, j) (ordre d'insertion conservé)
+        # _temps[i][j] : temps courant de l'arc (i, j) (ordre d'insertion conservé)
         self._temps = {}
-        #base[i][j] : temps de référence, sans perturbation
+        # _base[i][j] : temps de référence, sans perturbation
         self._base = {}
-        #fermes : ensemble des arcs (i, j) fermés
+        # _fermes : ensemble des arcs (i, j) fermés
         self._fermes = set()
-        #categories[s] : type du sommet
+        # _categories[s] : type du sommet
         self._categories = {}
 
+    # ------------------------------------------------------------------
     # Sommets
-   
+    # ------------------------------------------------------------------
     def ajouter_sommet(self, sommet, categorie=CATEGORIE_INTERSECTION):
         """Ajoute un sommet (idempotent). Une catégorie explicite met à jour
         celle d'un sommet existant ; sinon la catégorie actuelle est conservée."""
@@ -114,9 +114,9 @@ class Graphe:
             return list(self._temps)
         return [s for s in self._temps if self._categories[s] == categorie]
 
-    
+    # ------------------------------------------------------------------
     # Arcs et routes : construction
-    
+    # ------------------------------------------------------------------
     def ajouter_arc(self, depart, arrivee, temps):
         """Ajoute l'arc (depart, arrivee) : route à sens unique.
 
@@ -129,8 +129,7 @@ class Graphe:
         if depart == arrivee:
             raise ValueError(f"Boucle interdite : {depart!r} -> {arrivee!r}")
         if self.a_arc(depart, arrivee):
-            raise ValueError
-            (
+            raise ValueError(
                 f"L'arc {depart!r} -> {arrivee!r} existe déjà ; utiliser modifier_temps."
             )
         self.ajouter_sommet(depart)
@@ -163,9 +162,9 @@ class Graphe:
         unique si le graphe a été créé avec ``oriente=True``."""
         self.ajouter_route(depart, arrivee, temps, sens_unique=self.oriente)
 
-    
-    #Arcs et routes : suppression
-    
+    # ------------------------------------------------------------------
+    # Arcs et routes : suppression
+    # ------------------------------------------------------------------
     def supprimer_arc(self, depart, arrivee):
         """Supprime l'arc (depart, arrivee) s'il existe (sans erreur sinon)."""
         if depart in self._temps:
@@ -180,9 +179,9 @@ class Graphe:
         if not self.oriente:
             self.supprimer_arc(arrivee, depart)
 
-        
+    # ------------------------------------------------------------------
     # Perturbations : embouteillages et fermetures
-
+    # ------------------------------------------------------------------
     def modifier_temps(self, depart, arrivee, temps, deux_sens=False):
         """Change le temps COURANT d'un arc (embouteillage, fluidification).
 
@@ -227,8 +226,9 @@ class Graphe:
         autre._categories = dict(self._categories)
         return autre
 
+    # ------------------------------------------------------------------
     # Consultation
-    
+    # ------------------------------------------------------------------
     def a_arc(self, depart, arrivee):
         """Vrai si l'arc existe dans le réseau (ouvert ou fermé)."""
         return arrivee in self._temps.get(depart, {})
@@ -341,9 +341,9 @@ class Graphe:
             routes = ", ".join(f"{j} ({t} min)" for j, t in self.successeurs(sommet).items())
             print(f"[{self._categories[sommet]}] {sommet} -> {routes or '(aucune sortie)'}")
 
-    
+    # ------------------------------------------------------------------
     # Outils internes
-    
+    # ------------------------------------------------------------------
     def _exiger_sommet(self, sommet):
         if sommet not in self._temps:
             raise KeyError(f"Sommet inconnu : {sommet!r}")
@@ -353,9 +353,9 @@ class Graphe:
             raise KeyError(f"Arc inexistant : {depart!r} -> {arrivee!r}")
 
 
-
+# ----------------------------------------------------------------------
 # Réseaux d'exemple
-
+# ----------------------------------------------------------------------
 def creer_reseau_exemple():
     """Petit réseau de démonstration (6 intersections + une isolée, G).
 
@@ -399,8 +399,8 @@ def creer_reseau_ouagadougou():
     sont inventés pour les besoins du projet ; ils ne reflètent pas le réseau
     réel et ne doivent pas être présentés comme des mesures.
 
-    Contenu : 17 sommets = 2 bases d'ambulances, 3 hôpitaux, 11 intersections
-    connectées et 1 sommet isolé (``Karpala``, sans route). Les 24 routes se
+    Contenu : 17 sommets = 2 bases d'ambulances, 3 hôpitaux et 12 intersections
+    (dont 11 reliées au réseau et 1 isolée, ``Karpala``, sans route). Les 24 routes se
     répartissent en 21 à double sens et 3 à sens unique (marquées ci-dessous),
     soit 21 x 2 + 3 = 45 arcs.
     """

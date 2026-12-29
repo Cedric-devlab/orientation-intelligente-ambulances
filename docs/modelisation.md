@@ -16,7 +16,7 @@ Le réseau est un **graphe orienté valué** G = (S, A, w) :
 
 ## Réseau fictif de Ouagadougou
 
-`creer_reseau_ouagadougou()` : 17 sommets (2 bases, 3 hôpitaux, 11 intersections, dont 1 isolée, `Karpala`), 24 routes (21 à double sens, 3 à sens unique), 45 arcs. **Données simulées** : seuls les noms s'inspirent de repères réels ; liaisons, sens et temps sont inventés.
+`creer_reseau_ouagadougou()` : 17 sommets = 2 bases + 3 hôpitaux + 12 intersections (dont 11 reliées au réseau et 1 isolée, `Karpala`), 24 routes (21 à double sens, 3 à sens unique), 45 arcs. **Données simulées** : seuls les noms s'inspirent de repères réels ; liaisons, sens et temps sont inventés.
 
 ## Hypothèses et limites
 

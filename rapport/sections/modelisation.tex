@@ -34,7 +34,7 @@ Chaque arc conserve deux valeurs : son temps de référence $w_0(i,j)$ et son te
 Une opération de réinitialisation rétablit le réseau de référence, et une copie permet de simuler sans altérer le réseau d'origine.
 
 \subsection{Réseau fictif de Ouagadougou}
-Pour tester le programme, nous avons construit un réseau \emph{fictif}. Seuls les noms de lieux s'inspirent de repères réels de Ouagadougou ; les liaisons, les sens de circulation et tous les temps de trajet sont \textbf{simulés} et ne proviennent d'aucune mesure. Le réseau comporte $|S|=17$ sommets : 2 bases d'ambulances, 3 hôpitaux, 11 intersections connectées et un sommet isolé (\textit{Karpala}), qui sert à tester le cas d'une destination inaccessible. Il compte 24 routes, dont 3 à sens unique, soit $|A|=21\times 2+3=45$ arcs. Le tableau~\ref{tab:routes} donne les routes ; pour une route à sens unique, l'arc va de la première colonne vers la deuxième.
+Pour tester le programme, nous avons construit un réseau \emph{fictif}. Seuls les noms de lieux s'inspirent de repères réels de Ouagadougou ; les liaisons, les sens de circulation et tous les temps de trajet sont \textbf{simulés} et ne proviennent d'aucune mesure. Le réseau comporte $|S|=17$ sommets : 2 bases d'ambulances, 3 hôpitaux et 12 intersections, dont 11 reliées au réseau et une isolée (\textit{Karpala}), qui sert à tester le cas d'une destination inaccessible. Il compte 24 routes, dont 3 à sens unique, soit $|A|=21\times 2+3=45$ arcs. Le tableau~\ref{tab:routes} donne les routes ; pour une route à sens unique, l'arc va de la première colonne vers la deuxième.
 
 \begin{table}[htbp]
   \centering
