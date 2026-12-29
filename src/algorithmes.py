@@ -6,13 +6,16 @@ Fournit :
     - ``dfs`` : parcours en profondeur des intersections accessibles ;
     - ``chemin_bfs`` / ``chemin_dfs`` : chemins entre deux intersections.
 
-Les fonctions acceptent une instance de ``src.graphe.Graphe`` ou toute
-structure d'adjacence usuelle :
+Les fonctions consomment directement le graphe orienté valué de Franck
+(``src.graphe.Graphe``) via ses propriétés ``adjacence`` / ``voisins()`` /
+``aretes()`` : seuls les arcs ouverts sont exposés par ce module, donc les
+routes fermées sont automatiquement exclues des calculs.
+Elles acceptent aussi toute structure d'adjacence usuelle :
     ``{sommet: {voisin: poids}}`` ou ``{sommet: [(voisin, poids), ...]}``
     (un poids absent vaut 1), ou un objet exposant ``adjacence``, ``graphe``,
     ``voisins()``/``sommets()`` ou ``aretes()``.
-Les poids doivent être non négatifs ; un poids ``None`` ou ``math.inf``
-représente une route fermée et est ignoré.
+Les poids sont des temps de trajet en minutes, non négatifs ; un poids
+``None`` ou ``math.inf`` représente une route fermée et est ignoré.
 """
 
 import heapq
@@ -236,9 +239,15 @@ def chemin_dfs(graphe, depart, arrivee):
 
 
 if __name__ == "__main__":
-    from src.graphe import creer_reseau_exemple
-
-    reseau = creer_reseau_exemple()
+    reseau = {
+        "A": {"B": 4, "C": 2},
+        "B": {"A": 4, "D": 5},
+        "C": {"A": 2, "B": 1, "D": 8, "E": 12},
+        "D": {"B": 5, "C": 8, "E": 2, "F": 6},
+        "E": {"C": 12, "D": 2, "F": 3},
+        "F": {"D": 6, "E": 3},
+        "G": {},
+    }
 
     chemin, temps = dijkstra(reseau, "A", "F")
     print(f"Dijkstra A -> F : {chemin} ({temps} min)")
