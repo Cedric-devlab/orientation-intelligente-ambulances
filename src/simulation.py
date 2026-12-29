@@ -13,8 +13,10 @@ class Simulation:
 
     def embouteiller(self, a, b, facteur):
         """Multiplie le temps de référence de la route (dans chaque sens existant)."""
-        if not (math.isfinite(facteur) and facteur >= 1):
-            raise ValueError("Le facteur doit être un nombre supérieur ou égal à 1.")
+        valide = (isinstance(facteur, (int, float)) and not isinstance(facteur, bool)
+                  and 1 <= facteur < math.inf)
+        if not valide:
+            raise ValueError("Le facteur doit être un nombre fini supérieur ou égal à 1.")
         arcs = [(x, y) for x, y in ((a, b), (b, a)) if self.reseau.a_arc(x, y)]
         if not arcs:
             raise KeyError(f"Route inconnue : {a} - {b}")
