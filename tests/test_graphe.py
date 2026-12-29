@@ -6,6 +6,7 @@ Les distances de référence ont été calculées À LA MAIN (voir commentaires)
 recoupées par une recherche exhaustive indépendante des algorithmes du projet.
 """
 
+import ast
 import math
 import os
 import sys
@@ -397,6 +398,51 @@ class TestReseauOuagadougou(unittest.TestCase):
 
     def test_destination_inaccessible(self):
         self.assertEqual(temps_minimal_exhaustif(self.ville, BASE_CENTRE, ZONE_ISOLEE), math.inf)
+
+
+class TestMessagesErreur(unittest.TestCase):
+    """Chaque exception doit porter un message clair (et non une exception vide)."""
+
+    def test_chaque_raise_porte_un_message(self):
+        # Garde-fou : détecte un `raise ValueError` écrit sans parenthèse
+        # (message séparé de l'exception, donc jamais associé).
+        racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(racine, "src", "graphe.py"), encoding="utf-8") as f:
+            arbre = ast.parse(f.read())
+        raises = [n for n in ast.walk(arbre) if isinstance(n, ast.Raise)]
+        self.assertGreater(len(raises), 0)
+        for noeud in raises:
+            self.assertIsInstance(noeud.exc, ast.Call, f"ligne {noeud.lineno} : raise sans appel")
+            self.assertTrue(noeud.exc.args, f"ligne {noeud.lineno} : exception sans message")
+
+    def test_messages_des_temps_invalides(self):
+        g = Graphe()
+        with self.assertRaisesRegex(ValueError, "strictement positif"):
+            g.ajouter_route("A", "B", 0)
+        with self.assertRaisesRegex(ValueError, "strictement positif"):
+            g.ajouter_route("A", "B", -3)
+        with self.assertRaisesRegex(TypeError, "nombre réel"):
+            g.ajouter_route("A", "B", "5")
+
+    def test_messages_des_routes_invalides(self):
+        g = Graphe()
+        with self.assertRaisesRegex(ValueError, "Boucle interdite"):
+            g.ajouter_route("A", "A", 3)
+        g.ajouter_route("A", "B", 3)
+        with self.assertRaisesRegex(ValueError, "existe déjà"):
+            g.ajouter_route("A", "B", 4)
+        with self.assertRaisesRegex(ValueError, "Catégorie inconnue"):
+            g.ajouter_sommet("X", "parking")
+        with self.assertRaisesRegex(ValueError, "None"):
+            g.ajouter_sommet(None)
+
+    def test_messages_des_elements_inexistants(self):
+        g = Graphe()
+        g.ajouter_route("A", "B", 3, sens_unique=True)
+        with self.assertRaisesRegex(KeyError, "Sommet inconnu"):
+            g.successeurs("Z")
+        with self.assertRaisesRegex(KeyError, "Arc inexistant"):
+            g.temps("B", "A")
 
 
 if __name__ == "__main__":
