@@ -28,4 +28,4 @@ Le réseau est un **graphe orienté valué** G = (S, A, w) :
 
 - 49 tests (`python -m unittest tests.test_graphe -v`) : validation des temps, sens uniques, degrés, lemme des poignées de main (Σd⁺ = Σd⁻ = |A|), fermetures, copies.
 - Distances recalculées **à la main** : Base Centre → CHU Yalgado = 9 min ; Base Ouest → CHU Pédiatrique = 29 min ; retour = 25 min (asymétrie due aux sens uniques).
-- Les 24 tests de Ramzi (`dijkstra`, `bfs`, `dfs`) passent avec ce `graphe.py` et retrouvent ces valeurs.
+- Les 30 tests de Ramzi (`dijkstra`, `bfs`, `dfs`) passent avec ce `graphe.py` et retrouvent ces valeurs.

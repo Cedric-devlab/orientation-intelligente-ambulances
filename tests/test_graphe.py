@@ -153,7 +153,8 @@ class TestConstruction(unittest.TestCase):
             g.fermer_route("B", "A")
         with self.assertRaises(KeyError):
             g.successeurs("Z")
-        self.assertEqual(g.voisins("Z"), {})  # contrat attendu par algorithmes.py
+        with self.assertRaises(KeyError):
+            g.voisins("Z")
 
     def test_modification_et_suppression(self):
         g = Graphe()
@@ -162,7 +163,8 @@ class TestConstruction(unittest.TestCase):
         g.supprimer_arc("B", "A")
         self.assertTrue(g.a_arc("A", "B"))
         self.assertFalse(g.a_arc("B", "A"))
-        g.supprimer_arc("B", "A")  # idempotent
+        with self.assertRaises(KeyError):  # déjà supprimé
+            g.supprimer_arc("B", "A")
         g.supprimer_sommet("B")
         self.assertEqual(g.sommets(), ["A", "C"])
         self.assertEqual(g.nombre_arcs(False), 0)

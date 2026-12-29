@@ -166,17 +166,17 @@ class Graphe:
     # Arcs et routes : suppression
     # ------------------------------------------------------------------
     def supprimer_arc(self, depart, arrivee):
-        """Supprime l'arc (depart, arrivee) s'il existe (sans erreur sinon)."""
-        if depart in self._temps:
-            self._temps[depart].pop(arrivee, None)
-            self._base[depart].pop(arrivee, None)
+        """Supprime l'arc (depart, arrivee). ``KeyError`` s'il n'existe pas."""
+        self._exiger_arc(depart, arrivee)
+        del self._temps[depart][arrivee]
+        del self._base[depart][arrivee]
         self._fermes.discard((depart, arrivee))
 
     def supprimer_arete(self, depart, arrivee):
         """Compatibilité ``algorithmes.py`` : supprime la route (les deux sens
         sauf si le graphe a été créé avec ``oriente=True``)."""
         self.supprimer_arc(depart, arrivee)
-        if not self.oriente:
+        if not self.oriente and self.a_arc(arrivee, depart):
             self.supprimer_arc(arrivee, depart)
 
     # ------------------------------------------------------------------
@@ -270,9 +270,7 @@ class Graphe:
 
     def voisins(self, sommet):
         """Routes ouvertes qu'on peut emprunter depuis ``sommet`` : ``{j: temps}``.
-        Sommet inconnu : dictionnaire vide (comportement attendu par algorithmes.py)."""
-        if sommet not in self._temps:
-            return {}
+        ``KeyError`` si le sommet n'existe pas."""
         return self.successeurs(sommet)
 
     def degre_sortant(self, sommet):
