@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from src.graphe import BASE_CENTRE, HOPITAL_YALGADO, ZONE_ISOLEE, creer_reseau_ouagadougou
+from src.graphe import BASE_CENTRE, HOPITAL_YALGADO, ZONE_ISOLEE, creer_reseau_ouagadougou 
 from src.simulation import Simulation
 
 NATION = "Place de la Nation"
