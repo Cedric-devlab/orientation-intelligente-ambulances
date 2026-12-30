@@ -43,8 +43,8 @@ CATEGORIES = (CATEGORIE_INTERSECTION, CATEGORIE_HOPITAL, CATEGORIE_BASE)
 def valider_temps(temps):
     """Vérifie qu'un temps de trajet est un réel fini strictement positif.
 
-    Lève ``TypeError`` si ce n'est pas un nombre réel (les booléens, NaN
-    compris, sont refusés) et ``ValueError`` s'il est nul, négatif ou infini.
+    Lève ``TypeError`` si ce n'est pas un nombre réel (texte, ``None``, booléen)
+    et ``ValueError`` s'il est nul, négatif, infini ou NaN.
     """
     if isinstance(temps, bool) or not isinstance(temps, numbers.Real):
         raise TypeError(f"Le temps de trajet doit être un nombre réel, reçu : {temps!r}")
