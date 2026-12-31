@@ -1,0 +1,125 @@
+\section{Travail réalisé}
+
+Le projet a abouti à la conception et à la réalisation d'une application de simulation permettant de rechercher des itinéraires pour des ambulances dans un réseau routier représenté par un graphe orienté et pondéré.
+
+Les principaux travaux réalisés sont les suivants :
+\begin{itemize}
+    \item la conception d'un modèle mathématique du réseau routier ;
+    \item la création d'un graphe comportant 17 sommets, 24 routes et 45 arcs ;
+    \item la prise en compte des routes à sens unique et à double sens ;
+    \item l'implémentation de Dijkstra pour rechercher les itinéraires de temps minimal ;
+    \item l'implémentation des parcours BFS et DFS ;
+    \item le développement d'un module de simulation des embouteillages et des fermetures de routes ;
+    \item la réalisation d'une interface interactive en ligne de commande ;
+    \item la mise en place de tests automatisés pour vérifier les fonctionnalités ;
+    \item la rédaction de la documentation technique et du présent rapport.
+\end{itemize}
+
+Le travail a été réalisé en équipe. Git et GitHub ont été utilisés pour organiser les contributions, suivre les modifications et intégrer progressivement les différents modules.
+
+\section{Objectifs atteints et aspects non réalisés}
+
+La majorité des objectifs techniques définis pour le projet ont été atteints. Le système permet de représenter un réseau routier, de rechercher un itinéraire optimal selon le temps de déplacement et de recalculer un trajet après une perturbation simulée.
+
+Certains aspects n'ont toutefois pas été développés. Le tableau suivant présente les principales différences entre les fonctionnalités réalisées et les améliorations qui restent envisageables.
+
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{5pt}
+
+\caption{Bilan des réalisations et des limites}
+
+\begin{tabular}{
+|>{\raggedright\arraybackslash}p{3.8cm}
+|>{\centering\arraybackslash}p{2.2cm}
+|>{\raggedright\arraybackslash}p{7cm}|
+}
+\hline
+\textbf{Élément étudié} &
+\textbf{État} &
+\textbf{Observation} \\
+\hline
+
+Modélisation du réseau routier
+& Réalisé
+& Graphe orienté et pondéré utilisant des données fictives. \\
+\hline
+
+Recherche d'itinéraires avec Dijkstra
+& Réalisé
+& Recherche du chemin minimisant le temps total estimé. \\
+\hline
+
+Parcours BFS et DFS
+& Réalisé
+& Exploration des sommets et recherche de chemins dans le réseau. \\
+\hline
+
+Simulation des embouteillages
+& Réalisé
+& Modification simulée des temps de déplacement sur les routes. \\
+\hline
+
+Simulation des fermetures de routes
+& Réalisé
+& Fermeture des arcs concernés et recalcul des itinéraires. \\
+\hline
+
+Interface graphique et cartographique
+& Non réalisé
+& L'application est utilisable uniquement dans un terminal. \\
+\hline
+
+Données de circulation en temps réel
+& Non réalisé
+& Les temps de déplacement utilisés sont simulés. \\
+\hline
+
+Géolocalisation des ambulances
+& Non réalisé
+& Aucun dispositif de localisation n'est intégré au système. \\
+\hline
+
+Connexion aux établissements de santé
+& Non réalisé
+& Aucune communication avec les établissements hospitaliers n'est intégrée. \\
+\hline
+
+\end{tabular}
+\end{table}
+
+
+\section{Difficultés rencontrées et adaptations}
+
+La réalisation du projet a nécessité l'intégration de plusieurs modules développés séparément. Cette organisation a demandé une attention particulière à la compatibilité des interfaces entre les classes et les fonctions.
+
+Les tests ont également joué un rôle important dans la détection de problèmes. Certaines vérifications unitaires ne suffisent pas à garantir le bon fonctionnement de l'application complète. Des essais manuels ont donc été nécessaires pour contrôler les interactions entre les différentes fonctionnalités du menu principal.
+
+Le développement a notamment conduit à renforcer les vérifications du comportement des opérations de simulation et à corriger des duplications de logique dans le programme principal. Ces adaptations ont permis d'améliorer la cohérence de l'application.
+
+Par ailleurs, le choix d'un réseau fictif a permis de concentrer le travail sur les concepts de théorie des graphes sans dépendre de sources de données géographiques ou de trafic extérieur. En contrepartie, les résultats ne peuvent pas être directement transposés à une situation réelle.
+
+\section{Perspectives d'amélioration}
+
+Plusieurs évolutions pourraient prolonger ce travail :
+\begin{itemize}
+    \item intégrer des données géographiques réelles afin de représenter un réseau routier plus fidèle ;
+    \item développer une interface graphique avec une carte interactive ;
+    \item exploiter des informations de circulation actualisées pour adapter les poids des arcs ;
+    \item intégrer la géolocalisation des ambulances ;
+    \item prendre en compte des contraintes supplémentaires, comme les caractéristiques des véhicules ou l'accessibilité de certains axes ;
+    \item étudier des méthodes permettant de prioriser les établissements de santé selon leur disponibilité et leurs capacités d'accueil.
+\end{itemize}
+
+Ces perspectives nécessiteraient des données fiables, des services externes adaptés et des validations supplémentaires avant toute utilisation opérationnelle.
+
+\section{Apports du projet}
+
+Ce projet a permis de mettre en pratique plusieurs notions fondamentales de la théorie des graphes, notamment les graphes orientés et pondérés, les listes d'adjacence, les parcours et les algorithmes de recherche de chemins.
+
+Il a également permis de développer des compétences en programmation Python, en structuration modulaire, en tests automatisés et en gestion collaborative du code avec Git et GitHub.
+
+Enfin, le travail a montré comment des outils mathématiques et informatiques peuvent contribuer à étudier un problème concret d'organisation des déplacements, tout en mettant en évidence l'importance des hypothèses et des limites d'un modèle.
