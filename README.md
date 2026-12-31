@@ -82,7 +82,7 @@ Les temps de déplacement, les connexions et les perturbations sont fictifs et s
 
 ## 6. Architecture du projet
 
-
+```
 orientation-intelligente-ambulances/
 │
 ├── main.py
@@ -108,6 +108,7 @@ orientation-intelligente-ambulances/
 │       └── modelisation.tex
 │
 └── presentation/
+```
 
 ### Rôle des principaux fichiers
 
