@@ -1,0 +1,83 @@
+\chapter{Introduction}
+
+\section{Contexte général}
+
+Les services de secours et, en particulier, les services d'ambulance jouent un rôle essentiel dans la prise en charge des personnes nécessitant une assistance médicale urgente. Dans ce contexte, le temps nécessaire pour atteindre un établissement de santé peut constituer un facteur important. Le choix d'un itinéraire adapté représente donc un enjeu pour l'organisation des déplacements des ambulances.
+
+Cependant, la circulation routière peut être perturbée par différents événements, notamment les embouteillages et les fermetures de routes. Un itinéraire habituellement rapide peut ainsi devenir moins intéressant, voire devenir impraticable. Il est donc utile d'étudier des méthodes permettant de déterminer un trajet optimal et de l'adapter lorsque les conditions du réseau changent.
+
+La théorie des graphes fournit des outils mathématiques permettant de représenter et d'analyser de tels réseaux. Elle permet notamment de modéliser les intersections, les routes et les coûts associés aux déplacements. Des algorithmes comme celui de Dijkstra permettent ensuite de rechercher un chemin de coût minimal entre deux sommets.
+
+\section{Problématique}
+
+Dans le cadre de ce projet, nous nous intéressons à la question suivante :
+
+\begin{quote}
+Comment utiliser la théorie des graphes et les algorithmes de recherche de chemins pour déterminer un itinéraire rapide pour une ambulance, puis adapter cet itinéraire lorsqu'une route est affectée par un embouteillage ou une fermeture ?
+\end{quote}
+
+Cette problématique conduit à étudier la représentation du réseau routier sous forme de graphe orienté et pondéré, le calcul des itinéraires et la prise en compte de perturbations simulées.
+
+\section{Objectifs du projet}
+
+L'objectif général est de concevoir et de réaliser une application informatique de simulation permettant de rechercher des itinéraires pour des ambulances à l'aide de la théorie des graphes.
+
+Plus précisément, le projet vise à :
+\begin{itemize}
+    \item représenter un réseau routier par un graphe orienté et pondéré ;
+    \item représenter les intersections, les bases d'ambulances et les établissements de santé ;
+    \item associer à chaque route un temps de déplacement estimé ;
+    \item implémenter l'algorithme de Dijkstra pour déterminer un itinéraire de temps minimal ;
+    \item utiliser les parcours en largeur (BFS) et en profondeur (DFS) pour explorer le réseau ;
+    \item simuler des embouteillages et des fermetures de routes ;
+    \item recalculer les itinéraires après une perturbation et analyser les résultats obtenus.
+\end{itemize}
+
+\section{Démarche adoptée}
+
+Le travail a été organisé autour de plusieurs étapes complémentaires. La première consiste à construire un modèle mathématique du réseau routier. La deuxième porte sur l'implémentation des algorithmes de parcours et de recherche de chemins. La troisième consiste à développer un module de simulation des perturbations. Enfin, une application en ligne de commande permet d'utiliser ces fonctionnalités et de réaliser différents essais.
+
+Le développement a été effectué en Python. Le travail en équipe et le suivi des modifications du code ont été assurés à l'aide de Git et de GitHub. Des tests automatisés ont été utilisés pour vérifier le fonctionnement des différents modules et leur intégration.
+
+\section{Organisation du rapport}
+
+Le présent rapport commence par la description du problème étudié. Il présente ensuite la modélisation du réseau routier sous forme de graphe, puis les algorithmes et les choix de conception retenus. Les parties suivantes décrivent l'implémentation de l'application, les tests réalisés et l'analyse qualitative des résultats. Enfin, un bilan présente les réalisations, les limites et les perspectives du projet avant la conclusion générale.
+
+\chapter{Description du problème}
+
+\section{Présentation du problème étudié}
+
+Le problème étudié consiste à rechercher un itinéraire entre une base d'ambulances et un établissement de santé dans un réseau routier composé de plusieurs intersections et routes. Chaque route est associée à un temps de déplacement estimé. L'itinéraire recherché est celui dont la somme des temps de déplacement est la plus faible parmi les chemins disponibles.
+
+Le réseau n'est pas nécessairement symétrique : certaines routes peuvent être à sens unique, tandis que d'autres sont praticables dans les deux sens. De plus, les temps de déplacement peuvent être différents selon le sens de circulation.
+
+Le système doit également prendre en compte des perturbations. Un embouteillage augmente le temps nécessaire pour parcourir une route. Une fermeture rend une route indisponible. Dans ces deux situations, l'application doit recalculer un itinéraire en tenant compte du nouvel état du réseau.
+
+\section{Scénario retenu}
+
+Pour mettre en œuvre cette étude, nous avons construit un réseau routier fictif inspiré de certains repères géographiques de la ville de Ouagadougou. Il comprend des bases d'ambulances, des établissements de santé et des intersections.
+
+Les noms de certains lieux sont inspirés de lieux existants, mais les connexions entre les points, les sens de circulation et les temps de déplacement sont des données simulées. Ils ne proviennent ni d'un relevé géographique ni de mesures réelles du trafic.
+
+Le scénario permet d'étudier plusieurs situations :
+\begin{itemize}
+    \item la recherche d'un itinéraire dans des conditions normales ;
+    \item l'augmentation du temps de parcours sur une route ;
+    \item la fermeture d'une route et la recherche d'un détour ;
+    \item l'absence de chemin disponible vers une destination ;
+    \item la restauration du réseau dans son état initial.
+\end{itemize}
+
+\section{Résultat attendu}
+
+À partir d'un point de départ et d'une destination, le système doit afficher un itinéraire recommandé ainsi que son temps de déplacement estimé. Lorsqu'une perturbation est appliquée, il doit déterminer si l'itinéraire initial reste optimal ou s'il existe un autre chemin plus rapide.
+
+Si aucune route ne permet de rejoindre la destination, l'application doit signaler qu'aucun itinéraire n'est disponible.
+
+\section{Périmètre et limites de l'étude}
+
+Le projet constitue une application pédagogique de la théorie des graphes. Il vise à mettre en pratique la modélisation d'un réseau, les algorithmes de parcours et la recherche de chemins de coût minimal.
+
+Il ne s'agit pas d'un système opérationnel de gestion des urgences. L'application ne reçoit pas de données de circulation en temps réel, ne localise pas les ambulances et ne communique pas avec les services hospitaliers. Les temps de trajet sont fixes en dehors des perturbations introduites volontairement pendant les simulations.
+
+Ces choix permettent de concentrer l'étude sur les propriétés du graphe, le fonctionnement des algorithmes et l'analyse de leur comportement dans différentes situations.

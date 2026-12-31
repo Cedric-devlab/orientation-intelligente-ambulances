@@ -1,0 +1,113 @@
+\section{Architecture générale}
+
+L'application a été développée en Python selon une organisation modulaire. Les différentes fonctionnalités ont été réparties dans plusieurs fichiers afin de séparer la représentation du réseau, les algorithmes de recherche et la gestion des perturbations.
+
+L'architecture principale comprend les éléments suivants :
+\begin{itemize}
+    \item \texttt{src/graphe.py} : définition de la structure du graphe, gestion des sommets, des arcs et des routes ;
+    \item \texttt{src/algorithmes.py} : implémentation de Dijkstra, BFS et DFS ;
+    \item \texttt{src/simulation.py} : gestion des embouteillages, des fermetures de routes et du recalcul des itinéraires ;
+    \item \texttt{main.py} : interface en ligne de commande permettant à l'utilisateur d'interagir avec le système ;
+    \item \texttt{tests/} : ensemble des tests automatisés des différents modules.
+\end{itemize}
+
+Cette organisation facilite la maintenance du programme, les tests indépendants et l'intégration des différentes fonctionnalités.
+
+\subsection{Module de modélisation du graphe}
+
+Le fichier \texttt{src/graphe.py} contient la classe \texttt{Graphe}, qui constitue la structure centrale de l'application.
+
+Elle permet notamment :
+\begin{itemize}
+    \item d'ajouter et de supprimer des sommets ;
+    \item d'ajouter des routes à double sens ou à sens unique ;
+    \item d'associer un temps de déplacement à chaque arc ;
+    \item de consulter les successeurs et les prédécesseurs d'un sommet ;
+    \item de calculer les degrés entrants et sortants ;
+    \item de modifier les temps de déplacement ;
+    \item de fermer et de rouvrir les arcs correspondant à une route, en tenant compte des sens de circulation existants ;
+    \item de restaurer le réseau dans son état initial.
+\end{itemize}
+
+La représentation interne repose sur des dictionnaires imbriqués correspondant à une liste d'adjacence. Cette structure permet de mémoriser les voisins accessibles depuis chaque sommet et les temps associés aux arcs.
+
+Chaque arc possède un temps de référence et un temps courant. Le premier correspond à la valeur initiale, tandis que le second peut être modifié pendant une simulation.
+
+La classe propose également une méthode de copie indépendante. Elle permet au module de simulation de travailler sur une copie du réseau sans altérer le graphe initial.
+
+\subsection{Module de simulation des perturbations}
+
+Le fichier \texttt{src/simulation.py} contient la classe \texttt{Simulation}. Lors de son initialisation, cette classe crée une copie indépendante du réseau reçu en paramètre.
+
+Elle propose quatre opérations principales :
+\begin{itemize}
+    \item \texttt{embouteiller(a,b,facteur)} : augmente les temps de déplacement des arcs concernés en appliquant un facteur de congestion ;
+    \item \texttt{fermer(a,b)} : rend indisponible une route ;
+    \item \texttt{rouvrir(a,b)} : rétablit une route précédemment fermée ;
+    \item \texttt{reinitialiser()} : restaure les temps de référence et rouvre les routes.
+\end{itemize}
+Lorsqu'un embouteillage est simulé, le nouveau temps de déplacement
+est calculé à partir du temps de référence de chaque arc concerné
+et du facteur de congestion appliqué. Cette méthode évite
+l'accumulation successive des facteurs lors de plusieurs simulations.
+
+La méthode \texttt{itineraire(depart,arrivee)} fait appel à l'algorithme de Dijkstra pour calculer le meilleur chemin dans l'état courant du réseau.
+
+Ainsi, après une perturbation, le système peut déterminer un nouvel itinéraire en tenant compte des modifications apportées au graphe.
+
+Le module comporte également une fonction permettant d'exécuter plusieurs scénarios prédéfinis et de produire un tableau comparatif des résultats.
+
+\subsection{Application principale et interface utilisateur}
+
+Le fichier \texttt{main.py} constitue le point d'entrée de l'application. Il initialise le réseau routier fictif de Ouagadougou, crée l'objet de simulation et affiche un menu interactif dans le terminal.
+
+L'utilisateur peut sélectionner l'une des opérations suivantes :
+
+\begin{table}[H]
+\centering
+\caption{Fonctionnalités du menu principal}
+\begin{tabular}{|c|p{10cm}|}
+\hline
+\textbf{Option} & \textbf{Fonctionnalité} \\
+\hline
+1 & Rechercher le meilleur itinéraire entre une base d'ambulances et un hôpital. \\
+\hline
+2 & Afficher le réseau routier et les routes actuellement ouvertes. \\
+\hline
+3 & Simuler un embouteillage sur une route et recalculer l'itinéraire. \\
+\hline
+4 & Simuler la fermeture d'une route et rechercher un éventuel détour. \\
+\hline
+5 & Réinitialiser le réseau et restaurer son état initial. \\
+\hline
+0 & Quitter l'application. \\
+\hline
+\end{tabular}
+\end{table}
+
+L'interface fonctionne en ligne de commande. Elle permet de sélectionner une base d'ambulances, un établissement de santé et, selon l'opération choisie, une route à perturber.
+
+Les résultats affichés comprennent le chemin recommandé et le temps total estimé. En cas d'impossibilité de rejoindre la destination, un message indique qu'aucun itinéraire n'est disponible.
+
+\subsection{Déroulement général d'une recherche d'itinéraire}
+
+Le fonctionnement général du système peut être résumé par les étapes suivantes :
+\begin{enumerate}
+    \item Initialiser le réseau routier et ses données de référence.
+    \item Créer une simulation à partir d'une copie indépendante du réseau.
+    \item Demander à l'utilisateur de choisir une base de départ et un hôpital de destination.
+    \item Transmettre ces informations au module de simulation.
+    \item Exécuter Dijkstra sur les arcs actuellement disponibles.
+    \item Reconstruire le chemin optimal à partir des prédécesseurs.
+    \item Afficher l'itinéraire et le temps estimé, ou signaler l'absence de chemin.
+\end{enumerate}
+
+Lorsqu'une perturbation est appliquée, le même processus de recherche est exécuté sur le réseau modifié. Le système peut ainsi comparer le nouvel itinéraire avec celui obtenu dans les conditions initiales.
+
+\subsection{Choix techniques}
+
+Le langage Python a été retenu pour sa simplicité de développement et la disponibilité de structures de données adaptées à la théorie des graphes.
+
+Les dictionnaires permettent de représenter efficacement les listes d'adjacence, les files et les piles sont utilisées pour les parcours BFS et DFS, tandis que le module standard \texttt{heapq} permet de gérer la file de priorité de Dijkstra.
+
+Le projet utilise également Git et GitHub pour le suivi des versions, le travail collaboratif et l'intégration des contributions. Les tests automatisés permettent de vérifier les fonctionnalités avant leur intégration dans l'application principale.

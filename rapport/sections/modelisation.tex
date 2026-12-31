@@ -1,0 +1,89 @@
+% Section « Modélisation du réseau routier » (Franck KIENOU) -- à inclure avec \input{sections/modelisation}
+% Prérequis : amsmath, booktabs, babel (french). Chiffres identiques à ceux de src/graphe.py.
+\section{Définition et structure du graphe}
+
+\subsection{Définition du graphe}
+Le réseau routier est modélisé par un graphe orienté valué $G=(S,A,w)$ :
+\begin{itemize}
+  \item $S$ est l'ensemble des \emph{sommets} : les intersections, les hôpitaux et les bases d'ambulances. Chaque sommet porte une catégorie : intersection, hôpital ou base d'ambulances ;
+  \item $A\subset S\times S$ est l'ensemble des \emph{arcs} : un arc $(i,j)$ est un tronçon de route qu'une ambulance peut parcourir de $i$ vers $j$ ;
+  \item $w : A\to\,]0,+\infty[$ associe à chaque arc son \emph{temps de trajet estimé}, en minutes.
+\end{itemize}
+
+\paragraph{Pourquoi un graphe orienté ?}
+Il permet de représenter les routes à sens unique. Une route à double sens entre $i$ et $j$ est représentée par deux arcs opposés $(i,j)$ et $(j,i)$, dont les temps peuvent différer ; une route à sens unique de $i$ vers $j$ n'est représentée que par $(i,j)$. Deux arcs de sens opposés ne sont pas des arcs multiples : le graphe est un $1$-graphe. Il est sans boucle, car une route d'une intersection vers elle-même n'a pas de sens pour un itinéraire.
+
+\paragraph{Notations.}
+Pour un sommet $i$, $\Gamma^+(i)=\{j\mid (i,j)\in A\}$ désigne l'ensemble de ses successeurs et $\Gamma^-(i)=\{j\mid (j,i)\in A\}$ celui de ses prédécesseurs. Les demi-degrés $d^+(i)=|\Gamma^+(i)|$ et $d^-(i)=|\Gamma^-(i)|$ sont des nombres entiers correspondant aux cardinaux de ces ensembles. Le graphe étant sans arc multiple, chaque arc est comptabilisé une seule fois dans la somme des degrés sortants et une seule fois dans celle des degrés entrants. Ainsi, $\sum_{i\in S}d^+(i)=\sum_{i\in S}d^-(i)=|A|$, d'où $\sum_{i\in S}d(i)=2|A|$, avec $d(i)=d^+(i)+d^-(i)$. Ces propriétés sont également vérifiées par nos tests.
+
+\subsection{Hypothèses et contraintes}
+\begin{itemize}
+  \item Le poids d'un arc représente un temps de trajet exprimé en minutes. Il doit être fini et strictement positif. Toute valeur nulle, négative, infinie ou non numérique est refusée lors de la création ou de la modification d'un arc. Cette contrainte est compatible avec l'algorithme de Dijkstra, qui exige des poids non négatifs.
+  \item Un même arc ne peut pas être ajouté plusieurs fois ; son temps de trajet est modifié au moyen d'une opération explicite.
+  \item Les temps de trajet sont considérés comme constants, sauf lorsqu'une perturbation est simulée. Le système ne modélise donc ni les variations horaires du trafic, ni les distances en kilomètres, ni les interdictions de tourner.
+\end{itemize}
+
+\subsection{Structure de données}
+
+Le graphe est représenté à l'aide de listes d'adjacence, implémentées sous la forme d'un dictionnaire Python de structure \texttt{\{sommet: \{voisin: temps\}\}}. Chaque sommet est associé à un dictionnaire contenant ses voisins accessibles directement ainsi que les temps de trajet correspondants. L'accès au temps associé à un arc s'effectue en $O(1)$ en moyenne, tandis que le parcours des successeurs d'un sommet $i$ nécessite $O(d^+(i))$ opérations. Cette représentation est adaptée à notre réseau routier, considéré comme un graphe creux, car elle nécessite un espace proportionnel à $|S|+|A|$, contrairement à une matrice d'adjacence qui occuperait un espace en $O(|S|^2)$.
+
+Chaque arc conserve deux valeurs : son temps de référence $w_0(i,j)$ et son temps courant $w(i,j)$. Les perturbations agissent sur le temps courant sans modifier le temps de référence :
+\begin{itemize}
+  \item un \emph{embouteillage} augmente le temps de trajet en appliquant un facteur de congestion $f\geq 1$, selon la relation $w(i,j)=f\times w_0(i,j)$ ;
+  \item une \emph{fermeture} rend l'arc indisponible. Celui-ci n'est alors plus accessible aux algorithmes de parcours et de recherche d'itinéraires.
+\end{itemize}
+Une opération de réinitialisation rétablit les temps de référence et rouvre les routes fermées. Le système utilise également une copie du réseau pour effectuer les simulations sans modifier le graphe d'origine.
+
+\subsection{Réseau fictif de Ouagadougou}
+
+Pour tester le programme, nous avons construit un réseau \emph{fictif}. Seuls les noms de lieux s'inspirent de repères réels de Ouagadougou ; les liaisons, les sens de circulation et tous les temps de trajet sont \textbf{simulés} et ne proviennent d'aucune mesure réelle.
+
+Le réseau comporte $|S|=17$ sommets : 2 bases d'ambulances, 3 hôpitaux et 12 intersections. Parmi ces intersections, 11 sont reliées au réseau, tandis qu'une seule, \textit{Karpala}, est isolée dans le réseau initial. Ce sommet permet notamment de tester le cas d'une destination inaccessible.
+
+Le réseau compte 24 routes, dont 21 à double sens et 3 à sens unique. Il comporte donc $|A|=21\times 2+3=45$ arcs orientés. Le tableau~\ref{tab:routes} présente les routes ; pour une route à sens unique, l'arc est orienté de la première colonne vers la deuxième.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Routes du réseau fictif (temps simulés, en minutes).}
+  \label{tab:routes}
+  \small
+  \begin{tabular}{llcl}
+    \toprule
+    \textbf{Extrémité $a$} & \textbf{Extrémité $b$} & \textbf{Temps (min)} & \textbf{Sens} \\
+    \midrule
+Base Centre & Place de la Nation & 3 & double \\
+Base Ouest & Patte d'Oie & 4 & double \\
+Base Ouest & Gounghin & 5 & double \\
+CHU Yalgado & Place de la Nation & 6 & double \\
+CHU Yalgado & Place des Cinéastes & 4 & double \\
+CHU Tengandogo & Ouaga 2000 & 8 & double \\
+CHU Tengandogo & Dassasgho & 9 & double \\
+CHU Pédiatrique & Tanghin & 4 & double \\
+CHU Pédiatrique & Dassasgho & 5 & double \\
+Place de la Nation & Place des Nations Unies & 4 & double \\
+Place de la Nation & Place des Cinéastes & 5 & double \\
+Place des Nations Unies & Place des Cinéastes & 3 & double \\
+Place des Nations Unies & Zogona & 6 & unique ($a\to b$) \\
+Place des Nations Unies & Tanghin & 7 & double \\
+Place des Cinéastes & Patte d'Oie & 7 & unique ($a\to b$) \\
+Zogona & Tanghin & 5 & double \\
+Zogona & Dassasgho & 7 & double \\
+Patte d'Oie & Gounghin & 6 & double \\
+Patte d'Oie & Pissy & 8 & double \\
+Gounghin & Place de la Nation & 9 & unique ($a\to b$) \\
+Gounghin & Cissin & 5 & double \\
+Cissin & Pissy & 6 & double \\
+Pissy & Ouaga 2000 & 12 & double \\
+Dassasgho & Ouaga 2000 & 10 & double \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Vérifications}
+La structure est validée par 49 tests unitaires (\texttt{tests/test\_graphe.py}) : validation des temps, sens uniques, degrés, lemme des poignées de main, fermetures, embouteillages, copies et réseaux d'exemple. Deux temps de trajet ont de plus été calculés à la main, puis recoupés par une recherche exhaustive des chemins, indépendante de nos algorithmes :
+\begin{itemize}
+  \item de \textit{Base Centre} à \textit{CHU Yalgado} : $3+6=9$ minutes (l'itinéraire par la Place des Cinéastes coûte $3+5+4=12$) ;
+  \item de \textit{Base Ouest} à \textit{CHU Pédiatrique} : $5+9+4+7+4=29$ minutes, contre $25$ minutes pour le trajet inverse.
+\end{itemize}
+Cette asymétrie provient des sens uniques et montre l'intérêt d'un graphe orienté : l'itinéraire d'aller n'est pas celui du retour. Les temps sont ensuite reproduits par l'algorithme de Dijkstra de l'équipe (section suivante).
+
