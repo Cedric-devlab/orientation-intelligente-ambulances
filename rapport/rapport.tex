@@ -1,0 +1,99 @@
+\documentclass[12pt,a4paper]{report}
+
+% Encodage et langue
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% Mise en page
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+
+% Mathématiques et tableaux
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+
+% Images et liens
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+% Présentation
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Système intelligent d'orientation des ambulances}
+\fancyhead[R]{Théorie des graphes}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+% Page de garde
+\begin{titlepage}
+    \centering
+
+    {\Large Institut International d'Ingénierie de l'Eau et de l'Environnement}\\[0.5cm]
+    {\large Institut 2iE}\\[1.5cm]
+
+    {\Large Semestre 5 -- IIAA}\\[1cm]
+
+    \rule{\textwidth}{0.5pt}\\[0.5cm]
+    {\Huge\bfseries Conception et réalisation d'un système intelligent d'orientation des ambulances}\\[0.5cm]
+    {\Large Application de la théorie des graphes}\\[0.5cm]
+    \rule{\textwidth}{0.5pt}\\[1.5cm]
+
+    {\large Rapport de projet}\\[1cm]
+
+    \textbf{Réalisé par :}\\[0.3cm]
+    Bèzo Franck Darel Salomon KIENOU\\
+    Ramzi NIKIEMA\\
+    NDJIKI EBOUEM Joël Nathan\\
+    Cédric Kaboré\\[1.5cm]
+
+    \textbf{Enseignant :}\\
+    Dr. M. DIOP\\[1.5cm]
+
+    Année universitaire 2026--2027
+
+    \vfill
+\end{titlepage}
+
+% Préliminaires
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+% Corps du rapport
+\pagenumbering{arabic}
+
+\input{sections/introduction_probleme}
+
+\chapter{Modélisation du réseau routier}
+\input{sections/modelisation}
+
+\chapter{Algorithmes et conception du système}
+\input{sections/algorithmes}
+
+\chapter{Implémentation de l'application}
+\input{sections/implementation}
+
+\chapter{Tests et analyse qualitative des résultats}
+\input{sections/tests_resultats}
+
+\chapter{Bilan du projet}
+\input{sections/bilan}
+
+\chapter{Conclusion générale}
+\input{sections/conclusion}
+
+\end{document}
+
+
+
+

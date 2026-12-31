@@ -1,0 +1,149 @@
+\section{Présentation des algorithmes}
+
+La recherche d'un itinéraire dans un réseau routier peut être abordée à l'aide de plusieurs algorithmes de théorie des graphes. Dans notre application, trois algorithmes ont été implémentés : Dijkstra, le parcours en largeur (BFS) et le parcours en profondeur (DFS).
+
+Ces algorithmes répondent à des besoins différents. Dijkstra recherche un chemin de coût minimal, tandis que BFS et DFS permettent d'explorer les sommets accessibles et de rechercher des chemins selon des stratégies de parcours distinctes.
+
+\subsection{Algorithme de Dijkstra}
+
+\subsubsection{Principe}
+
+L'algorithme de Dijkstra permet de déterminer le plus court chemin entre un sommet de départ et les autres sommets accessibles d'un graphe pondéré, lorsque les poids des arcs sont non négatifs.
+
+Dans notre projet, le poids d'un arc correspond au temps de déplacement estimé sur une route. L'objectif est donc de déterminer le trajet dont le temps total est minimal.
+
+L'algorithme repose sur les étapes suivantes :
+\begin{enumerate}
+    \item Initialiser la distance du sommet de départ à zéro et celles des autres sommets à l'infini.
+    \item Placer le sommet de départ dans une file de priorité.
+    \item Extraire le sommet dont la distance connue est la plus faible.
+    \item Examiner ses voisins et calculer les nouvelles distances possibles.
+    \item Mettre à jour une distance lorsqu'un trajet plus court est découvert.
+    \item Répéter le processus jusqu'à épuisement de la file de priorité.
+    \item Reconstruire le chemin à partir des prédécesseurs enregistrés.
+\end{enumerate}
+
+\subsubsection{Implémentation dans le projet}
+
+Dans le fichier \texttt{src/algorithmes.py}, la fonction \texttt{dijkstra(graphe, depart, arrivee)} réalise cette recherche.
+
+L'implémentation utilise le module \texttt{heapq} de Python pour gérer une file de priorité. Elle conserve également :
+\begin{itemize}
+    \item un dictionnaire des distances minimales connues ;
+    \item un dictionnaire des prédécesseurs permettant de reconstruire le chemin ;
+    \item un ensemble des sommets déjà traités.
+\end{itemize}
+
+La fonction renvoie un couple contenant le chemin trouvé et le temps total estimé. Si la destination est inaccessible, elle renvoie \texttt{(None, math.inf)}.
+
+Les routes fermées sont exclues des calculs d'itinéraires. Dans notre implémentation, elles ne sont plus accessibles à travers la structure d'adjacence du graphe. Le module d'algorithmes ignore également les poids égaux à \texttt{None} ou à l'infini lorsqu'ils sont présents dans une structure d'adjacence fournie directement. Les poids négatifs provoquent une erreur, car ils ne sont pas compatibles avec les hypothèses de Dijkstra.
+
+\subsubsection{Complexité}
+
+Avec une représentation par listes d'adjacence et une file de priorité basée sur un tas binaire, la complexité temporelle de Dijkstra est de l'ordre de :
+\[
+O((|S|+|A|)\log |S|)
+\]
+où $|S|$ désigne le nombre de sommets et $|A|$ le nombre d'arcs.
+
+Cette complexité est adaptée à notre réseau, qui est relativement peu dense.
+
+\subsection{Parcours en largeur (BFS)}
+
+\subsubsection{Principe}
+
+Le parcours en largeur, ou \emph{Breadth-First Search} (BFS), explore un graphe niveau par niveau à partir d'un sommet de départ.
+
+Il commence par visiter les voisins directs du sommet initial, puis les voisins de ces derniers, et ainsi de suite. Il utilise une file de type FIFO (\emph{First In, First Out}) : le premier sommet ajouté est le premier à être traité.
+
+\subsubsection{Utilisation dans le projet}
+
+La fonction \texttt{bfs(graphe, depart)} renvoie la liste des sommets accessibles depuis le sommet de départ, dans leur ordre de découverte.
+
+Une seconde fonction, \texttt{chemin\_bfs(graphe, depart, arrivee)}, permet de rechercher un chemin entre deux sommets. Lorsque les arcs sont considérés comme des déplacements de coût identique, BFS trouve un chemin comportant le nombre minimal d'arcs.
+
+Il est important de préciser que BFS ne minimise pas directement le temps de trajet lorsque les routes possèdent des poids différents. C'est pourquoi il ne remplace pas Dijkstra pour déterminer l'itinéraire le plus rapide.
+
+\subsubsection{Complexité}
+
+Avec une représentation par listes d'adjacence, le parcours en largeur examine chaque sommet et chaque arc accessible au plus un nombre constant de fois. Sa complexité temporelle est :
+\[
+O(|S|+|A|)
+\]
+
+\subsection{Parcours en profondeur (DFS)}
+
+\subsubsection{Principe}
+
+Le parcours en profondeur, ou \emph{Depth-First Search} (DFS), explore un chemin aussi loin que possible avant de revenir en arrière pour examiner les autres possibilités.
+
+Il utilise une pile de type LIFO (\emph{Last In, First Out}) : le dernier sommet ajouté est le premier à être traité.
+
+\subsubsection{Utilisation dans le projet}
+
+La fonction \texttt{dfs(graphe, depart)} renvoie les sommets accessibles depuis le sommet initial dans leur ordre d'exploration.
+
+La fonction \texttt{chemin\_dfs(graphe, depart, arrivee)} recherche un chemin entre deux sommets en utilisant cette stratégie.
+
+Dans notre implémentation, DFS est réalisé de manière itérative à l'aide d'une pile Python. Ce choix évite de dépendre de la limite de récursion du langage.
+
+Contrairement à Dijkstra et à BFS dans un graphe non pondéré, DFS ne garantit pas de trouver un chemin minimal. Il permet principalement d'explorer la structure du réseau et de vérifier l'accessibilité des sommets.
+
+\subsubsection{Complexité}
+
+Comme BFS, DFS examine les sommets et les arcs accessibles à partir du sommet de départ. Sa complexité temporelle est donc :
+\[
+O(|S|+|A|)
+\]
+
+\subsection{Comparaison des algorithmes}
+
+Les trois algorithmes ont des objectifs complémentaires. Le tableau suivant résume leurs principales caractéristiques.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4pt}
+
+\caption{Comparaison des algorithmes utilisés}
+
+\begin{tabular}{
+|>{\raggedright\arraybackslash}p{2cm}
+|>{\raggedright\arraybackslash}p{2.7cm}
+|>{\raggedright\arraybackslash}p{4.5cm}
+|>{\centering\arraybackslash}p{3.5cm}|}
+\hline
+\textbf{Algorithme} &
+\textbf{Structure utilisée} &
+\textbf{Objectif principal} &
+\textbf{Complexité temporelle} \\
+\hline
+
+Dijkstra &
+File de priorité &
+Recherche d'un chemin minimisant le temps total &
+$\mathcal{O}((|S|+|A|)\log |S|)$ \\
+\hline
+
+BFS &
+File FIFO &
+Parcours par niveaux et recherche d'un chemin comportant un nombre minimal d'arcs &
+$\mathcal{O}(|S|+|A|)$ \\
+\hline
+
+DFS &
+Pile LIFO &
+Exploration en profondeur et recherche d'un chemin &
+$\mathcal{O}(|S|+|A|)$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Choix de l'algorithme pour l'orientation des ambulances}
+
+Dans le cadre de notre application, Dijkstra constitue l'algorithme principal pour le calcul des itinéraires. En effet, le critère recherché est la minimisation du temps de déplacement et non simplement la réduction du nombre de routes parcourues.
+
+BFS et DFS complètent cette approche en permettant d'étudier la structure du réseau et les sommets accessibles. Ils illustrent également deux méthodes fondamentales de parcours des graphes.
+
+L'utilisation de ces trois algorithmes permet ainsi de mettre en évidence la différence entre la recherche d'un chemin optimal selon un coût et l'exploration générale d'un réseau.

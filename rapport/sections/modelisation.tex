@@ -1,6 +1,6 @@
 % Section « Modélisation du réseau routier » (Franck KIENOU) -- à inclure avec \input{sections/modelisation}
 % Prérequis : amsmath, booktabs, babel (french). Chiffres identiques à ceux de src/graphe.py.
-\section{Modélisation du réseau routier}
+\section{Définition et structure du graphe}
 
 \subsection{Définition du graphe}
 Le réseau routier est modélisé par un graphe orienté valué $G=(S,A,w)$ :
@@ -14,27 +14,33 @@ Le réseau routier est modélisé par un graphe orienté valué $G=(S,A,w)$ :
 Il permet de représenter les routes à sens unique. Une route à double sens entre $i$ et $j$ est représentée par deux arcs opposés $(i,j)$ et $(j,i)$, dont les temps peuvent différer ; une route à sens unique de $i$ vers $j$ n'est représentée que par $(i,j)$. Deux arcs de sens opposés ne sont pas des arcs multiples : le graphe est un $1$-graphe. Il est sans boucle, car une route d'une intersection vers elle-même n'a pas de sens pour un itinéraire.
 
 \paragraph{Notations.}
-Pour un sommet $i$, $\Gamma^+(i)=\{j\mid (i,j)\in A\}$ est l'ensemble de ses successeurs et $\Gamma^-(i)=\{j\mid (j,i)\in A\}$ celui de ses prédécesseurs. Les demi-degrés $d^+(i)=|\Gamma^+(i)|$ et $d^-(i)=|\Gamma^-(i)|$ sont des \emph{nombres} (des cardinaux), et non des ensembles comme le suggère la définition du support de cours. Le graphe étant sans arc multiple, $\sum_{i\in S}d^+(i)=\sum_{i\in S}d^-(i)=|A|$, donc $\sum_{i\in S}d(i)=2|A|$ avec $d=d^++d^-$ ; ces égalités sont vérifiées dans nos tests.
+Pour un sommet $i$, $\Gamma^+(i)=\{j\mid (i,j)\in A\}$ désigne l'ensemble de ses successeurs et $\Gamma^-(i)=\{j\mid (j,i)\in A\}$ celui de ses prédécesseurs. Les demi-degrés $d^+(i)=|\Gamma^+(i)|$ et $d^-(i)=|\Gamma^-(i)|$ sont des nombres entiers correspondant aux cardinaux de ces ensembles. Le graphe étant sans arc multiple, chaque arc est comptabilisé une seule fois dans la somme des degrés sortants et une seule fois dans celle des degrés entrants. Ainsi, $\sum_{i\in S}d^+(i)=\sum_{i\in S}d^-(i)=|A|$, d'où $\sum_{i\in S}d(i)=2|A|$, avec $d(i)=d^+(i)+d^-(i)$. Ces propriétés sont également vérifiées par nos tests.
 
 \subsection{Hypothèses et contraintes}
 \begin{itemize}
-  \item Le poids est un temps en minutes, \emph{fini et strictement positif} ; toute valeur nulle, négative, infinie ou non numérique est refusée à la création et à la modification d'un arc. Cette contrainte est celle exigée par l'algorithme de Dijkstra (poids non négatifs).
-  \item Un arc ne peut pas être ajouté deux fois ; son temps se change par une opération de modification explicite.
-  \item Les temps sont constants, sauf perturbation simulée (voir ci-dessous) : on ne modélise ni les variations horaires du trafic, ni les distances en kilomètres, ni les interdictions de tourner.
+  \item Le poids d'un arc représente un temps de trajet exprimé en minutes. Il doit être fini et strictement positif. Toute valeur nulle, négative, infinie ou non numérique est refusée lors de la création ou de la modification d'un arc. Cette contrainte est compatible avec l'algorithme de Dijkstra, qui exige des poids non négatifs.
+  \item Un même arc ne peut pas être ajouté plusieurs fois ; son temps de trajet est modifié au moyen d'une opération explicite.
+  \item Les temps de trajet sont considérés comme constants, sauf lorsqu'une perturbation est simulée. Le système ne modélise donc ni les variations horaires du trafic, ni les distances en kilomètres, ni les interdictions de tourner.
 \end{itemize}
 
 \subsection{Structure de données}
-Le graphe est stocké sous forme de listes d'adjacence : un dictionnaire \texttt{\{sommet: \{voisin: temps\}\}}. L'accès au temps d'un arc se fait en $O(1)$ en moyenne et le parcours des successeurs d'un sommet $i$ en $O(d^+(i))$. Cette représentation convient à un réseau routier, où $|A|$ est de l'ordre de $|S|$ (graphe creux), contrairement à une matrice d'adjacence qui occuperait $|S|^2$ cases.
 
-Chaque arc conserve deux valeurs : son temps de référence $w_0(i,j)$ et son temps courant $w(i,j)$. Les perturbations agissent sur le temps courant :
+Le graphe est représenté à l'aide de listes d'adjacence, implémentées sous la forme d'un dictionnaire Python de structure \texttt{\{sommet: \{voisin: temps\}\}}. Chaque sommet est associé à un dictionnaire contenant ses voisins accessibles directement ainsi que les temps de trajet correspondants. L'accès au temps associé à un arc s'effectue en $O(1)$ en moyenne, tandis que le parcours des successeurs d'un sommet $i$ nécessite $O(d^+(i))$ opérations. Cette représentation est adaptée à notre réseau routier, considéré comme un graphe creux, car elle nécessite un espace proportionnel à $|S|+|A|$, contrairement à une matrice d'adjacence qui occuperait un espace en $O(|S|^2)$.
+
+Chaque arc conserve deux valeurs : son temps de référence $w_0(i,j)$ et son temps courant $w(i,j)$. Les perturbations agissent sur le temps courant sans modifier le temps de référence :
 \begin{itemize}
-  \item un \emph{embouteillage} remplace $w(i,j)$ par une valeur plus grande, sans toucher à $w_0(i,j)$ ;
-  \item une \emph{fermeture} marque l'arc comme fermé : il disparaît des successeurs, de la table d'adjacence et de la liste des arcs, donc aucun algorithme ne peut l'emprunter.
+  \item un \emph{embouteillage} augmente le temps de trajet en appliquant un facteur de congestion $f\geq 1$, selon la relation $w(i,j)=f\times w_0(i,j)$ ;
+  \item une \emph{fermeture} rend l'arc indisponible. Celui-ci n'est alors plus accessible aux algorithmes de parcours et de recherche d'itinéraires.
 \end{itemize}
-Une opération de réinitialisation rétablit le réseau de référence, et une copie permet de simuler sans altérer le réseau d'origine.
+Une opération de réinitialisation rétablit les temps de référence et rouvre les routes fermées. Le système utilise également une copie du réseau pour effectuer les simulations sans modifier le graphe d'origine.
 
 \subsection{Réseau fictif de Ouagadougou}
-Pour tester le programme, nous avons construit un réseau \emph{fictif}. Seuls les noms de lieux s'inspirent de repères réels de Ouagadougou ; les liaisons, les sens de circulation et tous les temps de trajet sont \textbf{simulés} et ne proviennent d'aucune mesure. Le réseau comporte $|S|=17$ sommets : 2 bases d'ambulances, 3 hôpitaux et 12 intersections, dont 11 reliées au réseau et une isolée (\textit{Karpala}), qui sert à tester le cas d'une destination inaccessible. Il compte 24 routes, dont 3 à sens unique, soit $|A|=21\times 2+3=45$ arcs. Le tableau~\ref{tab:routes} donne les routes ; pour une route à sens unique, l'arc va de la première colonne vers la deuxième.
+
+Pour tester le programme, nous avons construit un réseau \emph{fictif}. Seuls les noms de lieux s'inspirent de repères réels de Ouagadougou ; les liaisons, les sens de circulation et tous les temps de trajet sont \textbf{simulés} et ne proviennent d'aucune mesure réelle.
+
+Le réseau comporte $|S|=17$ sommets : 2 bases d'ambulances, 3 hôpitaux et 12 intersections. Parmi ces intersections, 11 sont reliées au réseau, tandis qu'une seule, \textit{Karpala}, est isolée dans le réseau initial. Ce sommet permet notamment de tester le cas d'une destination inaccessible.
+
+Le réseau compte 24 routes, dont 21 à double sens et 3 à sens unique. Il comporte donc $|A|=21\times 2+3=45$ arcs orientés. Le tableau~\ref{tab:routes} présente les routes ; pour une route à sens unique, l'arc est orienté de la première colonne vers la deuxième.
 
 \begin{table}[htbp]
   \centering
@@ -43,7 +49,7 @@ Pour tester le programme, nous avons construit un réseau \emph{fictif}. Seuls l
   \small
   \begin{tabular}{llcl}
     \toprule
-    Sommet $a$ & Sommet $b$ & Temps & Sens \\
+    \textbf{Extrémité $a$} & \textbf{Extrémité $b$} & \textbf{Temps (min)} & \textbf{Sens} \\
     \midrule
 Base Centre & Place de la Nation & 3 & double \\
 Base Ouest & Patte d'Oie & 4 & double \\
@@ -80,3 +86,4 @@ La structure est validée par 49 tests unitaires (\texttt{tests/test\_graphe.py}
   \item de \textit{Base Ouest} à \textit{CHU Pédiatrique} : $5+9+4+7+4=29$ minutes, contre $25$ minutes pour le trajet inverse.
 \end{itemize}
 Cette asymétrie provient des sens uniques et montre l'intérêt d'un graphe orienté : l'itinéraire d'aller n'est pas celui du retour. Les temps sont ensuite reproduits par l'algorithme de Dijkstra de l'équipe (section suivante).
+

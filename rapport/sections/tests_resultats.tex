@@ -1,0 +1,157 @@
+\section{Stratégie de validation}
+
+La validation du système repose sur deux approches complémentaires : les tests automatisés et les essais fonctionnels réalisés à partir de l'interface en ligne de commande.
+
+Les tests automatisés permettent de vérifier séparément les fonctionnalités de modélisation du graphe, les algorithmes de recherche et la simulation des perturbations. Les essais fonctionnels permettent quant à eux de vérifier le comportement global de l'application lors de son utilisation.
+
+\subsection{Tests automatisés}
+
+Les tests sont organisés en trois fichiers principaux :
+\begin{itemize}
+    \item \texttt{tests/test\_graphe.py} : vérification de la création du graphe, de la gestion des sommets et des routes, des sens de circulation et des modifications du réseau ;
+    \item \texttt{tests/test\_algorithmes.py} : vérification de Dijkstra, BFS, DFS et des différents cas de recherche de chemins ;
+    \item \texttt{tests/test\_simulation.py} : vérification des embouteillages, des fermetures, des réouvertures et de la réinitialisation du réseau.
+\end{itemize}
+
+La suite complète a été exécutée avec la commande :
+\begin{verbatim}
+python -m pytest -v
+\end{verbatim}
+
+Les résultats obtenus sont présentés dans le tableau suivant.
+
+\begin{table}[H]
+\centering
+\caption{Résultats de la suite de tests automatisés}
+\begin{tabular}{|p{8cm}|c|}
+\hline
+\textbf{Indicateur} & \textbf{Résultat} \\
+\hline
+Tests automatisés réussis & 91 \\
+\hline
+Sous-tests réussis & 10 \\
+\hline
+Tests échoués & 0 \\
+\hline
+Avertissements & 1 \\
+\hline
+\textbf{Résultat global} & \textbf{Succès} \\
+\hline
+\end{tabular}
+\end{table}
+
+L'exécution complète s'est terminée sans échec. L'unique avertissement concerne le plugin AnyIO utilisé par l'environnement pytest et signale une évolution d'API dans une future version de pytest. Il ne correspond pas à une erreur fonctionnelle de notre application.
+
+Ces résultats indiquent que les fonctionnalités couvertes par les tests automatisés se comportent conformément aux résultats attendus.
+
+\subsection{Scénarios fonctionnels étudiés}
+
+Plusieurs situations ont été étudiées afin d'évaluer la capacité du système à adapter les itinéraires aux modifications du réseau.
+
+Les scénarios prédéfinis du module de simulation permettent notamment d'étudier les situations suivantes :
+
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt}
+
+\caption{Résultats des scénarios de simulation}
+
+\begin{tabular}{
+|>{\raggedright\arraybackslash}p{5.8cm}
+|>{\raggedright\arraybackslash}p{6cm}
+|>{\centering\arraybackslash}p{2cm}|
+}
+\hline
+\textbf{Situation étudiée} &
+\textbf{Résultat observé} &
+\textbf{Temps} \\
+\hline
+
+Conditions normales
+& Itinéraire direct
+& 9 min \\
+\hline
+
+Embouteillage sur la route directe
+& Itinéraire de détour
+& 12 min \\
+\hline
+
+Fermeture de la route directe
+& Itinéraire de détour
+& 12 min \\
+\hline
+
+Perturbations combinées
+& Itinéraire plus long
+& 14 min \\
+\hline
+
+Destination inaccessible
+& Aucun itinéraire
+& -- \\
+\hline
+
+\end{tabular}
+\end{table}
+
+
+Ces scénarios montrent que le système ne conserve pas systématiquement le trajet initial. Il recalcule les itinéraires en fonction des arcs disponibles et des nouveaux temps de déplacement.
+
+\subsection{Essais fonctionnels de l'application}
+
+En complément des tests automatisés, plusieurs essais ont été réalisés directement dans le programme principal.
+
+\paragraph{Recherche d'un itinéraire en situation normale.}
+
+Un premier essai a été effectué entre la Base Centre et le CHU Yalgado. L'application a proposé le chemin suivant :
+\[
+\text{Base Centre}
+\rightarrow
+\text{Place de la Nation}
+\rightarrow
+\text{CHU Yalgado}
+\]
+Le temps total obtenu est de 9 minutes, soit la somme des temps associés aux deux arcs parcourus.
+
+\paragraph{Simulation d'un embouteillage.}
+
+Un embouteillage a été simulé sur la liaison entre la Place de la Nation et le CHU Yalgado, avec un facteur de congestion égal à 3. Le temps de référence de cette liaison, initialement de 6 minutes, a ainsi été porté à 18 minutes. Le système a alors proposé un détour par la Place des Cinéastes.
+
+Le temps total du parcours est passé de 9 à 12 minutes, soit une augmentation de 3 minutes. Cet essai montre que l'algorithme de Dijkstra peut identifier un itinéraire alternatif lorsque le coût d'une route augmente.
+
+
+\paragraph{Simulation d'une fermeture de route.}
+
+La fermeture de la liaison entre le CHU Yalgado et la Place de la Nation a également été testée. Le système a recherché un autre chemin et a proposé un passage par la Place des Cinéastes.
+
+Cet essai confirme que les routes fermées sont exclues de la recherche d'itinéraire.
+
+\paragraph{Réinitialisation du réseau.}
+
+Enfin, la fonction de réinitialisation a été utilisée après plusieurs perturbations. Elle a permis de rétablir les temps de référence et de rendre de nouveau disponibles les routes fermées.
+
+Un nouvel itinéraire entre la Base Ouest et le CHU Tengandogo a alors retrouvé son temps initial de 32 minutes.
+
+\subsection{Analyse qualitative des résultats}
+
+Les résultats obtenus mettent en évidence plusieurs propriétés du système.
+
+Premièrement, Dijkstra permet de déterminer un itinéraire minimisant le temps total de déplacement dans le réseau courant. Le résultat dépend donc directement des poids associés aux arcs.
+
+Deuxièmement, les simulations montrent que la modification d'une route ne conduit pas nécessairement à un changement d'itinéraire. Si la route perturbée n'appartient pas au chemin optimal, le trajet recommandé peut rester identique. En revanche, lorsqu'une route importante est affectée, un détour peut devenir préférable.
+
+Troisièmement, le système gère les situations dans lesquelles aucune destination n'est accessible. Il ne propose pas artificiellement un chemin lorsque le graphe ne contient plus de liaison permettant d'atteindre le sommet demandé.
+
+Enfin, la réinitialisation permet de retrouver l'état initial du réseau après les essais. La copie indépendante utilisée par le module de simulation évite également que les perturbations ne modifient directement le graphe de référence.
+
+\subsection{Bilan de la validation}
+
+Les tests automatisés et les essais fonctionnels confirment le bon fonctionnement des principales fonctionnalités développées dans le cadre du projet.
+
+Cependant, ces résultats doivent être interprétés dans le cadre des hypothèses retenues. Les temps de déplacement et les perturbations sont simulés à partir de données fictives. Les essais ne constituent donc pas une validation sur un réseau routier réel ni une mesure de performance en situation d'urgence.
+
+Ils permettent néanmoins de vérifier la pertinence de la modélisation et l'application correcte des algorithmes de théorie des graphes dans le contexte étudié.
